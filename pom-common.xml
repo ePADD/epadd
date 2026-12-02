@@ -434,6 +434,17 @@
             <artifactId>emailchemy_api</artifactId>
             <version>15.0b4</version>
         </dependency>
+        <!-- Needed by Emailchemy, whose logging class refers to logback-core
+             classes: without it PST conversion fails with
+             NoClassDefFoundError: ch/qos/logback/core/Context (issue #524).
+             logback-classic is deliberately left out, because it would be a
+             second SLF4J backend next to log4j-slf4j2-impl. -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-core</artifactId>
+            <version>1.5.38</version>
+            <scope>runtime</scope>
+        </dependency>
         <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-text -->
         <dependency>
             <groupId>org.apache.commons</groupId>
