@@ -47,6 +47,7 @@ public class SafeDeleteTest {
 
         assertEquals(sidecar.resolve("notes.txt").toAbsolutePath().normalize(), SidecarFileDelete.sidecarFile(sidecar.toString(), "notes.txt"));
         assertNull(SidecarFileDelete.sidecarFile(sidecar.toString(), "../blobs/1.pdf"));
+        assertNull(SidecarFileDelete.sidecarFile(sidecar.toString(), "..\\blobs\\1.pdf"));
         assertNull(SidecarFileDelete.sidecarFile(sidecar.toString(), "sub/inner.txt"));
         assertNull(SidecarFileDelete.sidecarFile(sidecar.toString(), "sub"));
         assertNull(SidecarFileDelete.sidecarFile(sidecar.toString(), "missing.txt"));

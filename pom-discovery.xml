@@ -158,6 +158,9 @@
           </webResources>
 					<!-- <filters> <filter>p.properties</filter> </filters> <filtering>true</filtering> -->
 					<failOnMissingWebXml>true</failOnMissingWebXml>
+					<!-- Archivist operations that delete or create files must not be available in Discovery.
+					     EmailConvert is used by other classes, so it stays in and is refused by ArchivistModeFilter. -->
+					<packagingExcludes>WEB-INF/classes/edu/stanford/epadd/util/DelFolder*.class,WEB-INF/classes/edu/stanford/epadd/util/NewFolder*.class,WEB-INF/classes/edu/stanford/epadd/util/SidecarFileDelete*.class</packagingExcludes>
 				</configuration>
 			</plugin>
 		</plugins>
