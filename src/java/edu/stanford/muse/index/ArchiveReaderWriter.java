@@ -658,7 +658,12 @@ public class ArchiveReaderWriter{
             EmailDocument ed = (EmailDocument)d;
             docidToSignature.put(ed.getUniqueId(),ed.getSignature());
         }
-        archive.getLabelManager().writeObjectToStream(labMapDir,docidToSignature);
+        try {
+            archive.getLabelManager().writeObjectToStream(labMapDir, docidToSignature);
+        } catch (IOException e) {
+            // Labels include restrictions, so an archive saved without them must not look complete (issue #525).
+            throw new UncheckedIOException(e.getMessage(), e);
+        }
 
         //if this was an incremental update in label manager, we need to update the bag's metadata as well..
         if(mode== Archive.Save_Archive_Mode.INCREMENTAL_UPDATE)

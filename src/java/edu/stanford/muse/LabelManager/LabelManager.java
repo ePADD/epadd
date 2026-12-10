@@ -241,58 +241,38 @@ public class LabelManager implements Serializable{
     argument is the directory where json and csv files will be generated. Label meta data will be stored
     in a json file whereas the mapping of docids to labelids will be stored as csv.
      */
-    public void writeObjectToStream(String dirname,Map<String,String> docidToSignature){
+    public void writeObjectToStream(String dirname,Map<String,String> docidToSignature) throws IOException {
         // writing labelinfo map to json format
-        FileWriter writer = null;
-        try {
-            String str = dirname+ File.separator+JSONFILENAME;
-            writer = new FileWriter(str);
+        String jsonPath = dirname + File.separator + JSONFILENAME;
+        try (FileWriter writer = new FileWriter(jsonPath)) {
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            gson.toJson(labelInfoMap,writer);
-            writer.close();
+            gson.toJson(labelInfoMap, writer);
         } catch (IOException e) {
-            log.warn("Unable to write labelinfo file");
-        }finally {
-            try {
-                writer.close();
-            } catch (IOException e) {
-
-            }
+            // Issue #525: this error used to be swallowed and then masked by a NullPointerException in a finally block.
+            Util.print_exception("Unable to write label info file " + jsonPath, e, log);
+            throw new IOException("Unable to write label info file " + jsonPath + ": " + e.getMessage(), e);
         }
-
 
         //writing docToLabelIDmap to csv
-        try{
-        FileWriter fw = new FileWriter(dirname+ File.separator+CSVFILENAME);
-            CSVWriter csvwriter = new CSVWriter(fw, ',', '"',' ',"\n");
+        String csvPath = dirname + File.separator + CSVFILENAME;
+        try (FileWriter fw = new FileWriter(csvPath);
+             CSVWriter csvwriter = new CSVWriter(fw, ',', '"', ' ', "\n")) {
+            // write the header line: "DocID,LabelID".
+            csvwriter.writeNext(new String[]{"DocID", "LabelID"});
 
-        // write the header line: "DocID,LabelID,signature ".
-        List<String> line = new ArrayList<>();
-        line.add ("DocID");
-        line.add ("LabelID");
-        //line.add("Signature");
-        csvwriter.writeNext(line.toArray(new String[line.size()]));
-
-        // write the records
-        for(String docid: docToLabelID.keySet()){
-            for(String labid: docToLabelID.get(docid)) {
-                line = new ArrayList<>();
-                line.add(docid);
-                line.add(labid);
-                String sig = docidToSignature.getOrDefault(docid,"ERROR! No document found in archive for this unique id");
-                String d = sig.replace("\n","").replace("\"","").replace(","," ");
-                                //get the signature of this doc from docidToSignature map
-                //line.add(d);
-                csvwriter.writeNext(line.toArray(new String[line.size()]));
+            // write the records
+            for (String docid : docToLabelID.keySet()) {
+                for (String labid : docToLabelID.get(docid)) {
+                    csvwriter.writeNext(new String[]{docid, labid});
+                }
             }
-           }
-            csvwriter.close();
-            fw.close();
+            // CSVWriter writes through a PrintWriter, which does not throw on write errors (e.g. a full disk)
+            if (csvwriter.checkError())
+                throw new IOException("write error");
         } catch (IOException e) {
-            log.warn("Unable to write docid to label map in csv file");
-            return;
+            Util.print_exception("Unable to write docid to label map " + csvPath, e, log);
+            throw new IOException("Unable to write docid to label map " + csvPath + ": " + e.getMessage(), e);
         }
-
     }
 
     public static LabelManager readObjectFromStream(String archiveID,String dirname){
