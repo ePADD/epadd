@@ -19,6 +19,9 @@
         <dev.build.timestamp>${maven.build.timestamp}</dev.build.timestamp>
         <skip.generate.git.props>true</skip.generate.git.props> <!-- default, for dev builds -->
         <enforcer.skip>true</enforcer.skip> <!-- default, for dev builds -->
+        <commons-beanutils.version>1.11.0</commons-beanutils.version>
+        <xstream.version>1.4.21</xstream.version>
+        <jakarta.mail.version>1.6.8</jakarta.mail.version>
     </properties>
 
     <profiles>
@@ -33,6 +36,20 @@
     </profiles>
 
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.sun.mail</groupId>
+                <artifactId>jakarta.mail</artifactId>
+                <version>${jakarta.mail.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.thoughtworks.xstream</groupId>
+                <artifactId>xstream</artifactId>
+                <version>${xstream.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <dependency>
             <groupId>javax.servlet</groupId>
@@ -298,7 +315,7 @@
         <dependency>
             <groupId>commons-beanutils</groupId>
             <artifactId>commons-beanutils</artifactId>
-            <version>1.9.4</version>
+            <version>${commons-beanutils.version}</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/com.twelvemonkeys.common/common-lang -->
